@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advent of Code</title>
+<script>
+function aocFunction(input) {
+
+	const inputFile = input.files[0];
+	const reader = new FileReader();
+
+	reader.onload = (event) => {
+		const file = event.target.result;
+
+		const minPresents = parseInt(file);
+		
+		let result = 0
+		
+		const maxHouses =  minPresents / 10
+	    const presents = new Array(maxHouses).fill(0) 
+
+	    let elf = 1
+	    
+	    while (elf <= maxHouses) {
+	        for (let house=elf;house <= maxHouses;house += elf) {
+	        	presents[house] += (elf * 10)
+	        }
+	        elf++       
+	    }
+	    for (let house=1;house <= maxHouses;house++) { 
+
+	        if (presents[house] >= minPresents) { 
+	        	result = house 
+	        	break 
+	        }
+	    }
+		document.getElementById('result').value = result;
+	};
+
+	reader.onerror = (event) => {
+		alert(event.target.error.name);
+	};
+
+	reader.readAsText(inputFile);
+}
+
+window.onload = function() {
+	document.getElementById('file').addEventListener('change',function() {
+		aocFunction(this)
+	})
+}
+
+</script>
+</head>
+<body>
+	<input type="file" name="file" id="file" accept=".txt">
+	<hr />
+	<label for="result">Result</label>
+	<textarea id="result"></textarea>
+</body>
+</html>
