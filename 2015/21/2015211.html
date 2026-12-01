@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advent of Code</title>
+<script>
+function aocFunction(input) {
+
+	const inputFile = input.files[0];
+	const reader = new FileReader();
+
+	reader.onload = (event) => {
+		const file = event.target.result;
+
+		const allLines = file.split(/\r\n|\n/);
+		
+		let bossHitpoints = parseInt(allLines[0].split(': ')[1])
+		let bossDamage = parseInt(allLines[1].split(': ')[1])
+		let bossArmour = parseInt(allLines[2].split(': ')[1])
+		
+		let result = Infinity
+
+		const weapons = [
+			[ 8,4,0],
+			[10,5,0],
+			[25,6,0],
+			[40,7,0],
+			[74,8,0]
+		]
+		const defenses = [
+			[ 13,0,1],
+			[ 31,0,2],
+			[ 53,0,3],
+			[ 75,0,4],
+			[102,0,5]
+		]
+		const rings = [
+			[ 25,1,0],
+			[ 50,2,0],
+			[100,3,0],
+			[ 20,0,1],
+			[ 40,0,2],
+			[ 80,0,3]
+		]
+		const baskets = []	
+
+		for(let i=0;i<weapons.length;i++) {
+			baskets.push({weapon:i,defense:-1,ring1:-1,ring2:-1,cost:weapons[i][0],damage:weapons[i][1],armour:weapons[i][2]})
+			for(let j=0;j<defenses.length;j++) {
+				baskets.push({weapon:i,defense:j,ring1:-1,ring2:-1,cost:weapons[i][0] + defenses[j][0],damage:weapons[i][1] + defenses[j][1],armour:weapons[i][2] + defenses[j][2]})
+				for(let k=0;k<rings.length;k++) {
+					baskets.push({weapon:i,defense:j,ring1:k,ring2:-1,cost:weapons[i][0] + defenses[j][0] + rings[k][0],damage:weapons[i][1] + defenses[j][1] + rings[k][1],armour:weapons[i][2] + defenses[j][2] + rings[k][2]})
+					for(let l=k+1;l<rings.length;l++) {
+						baskets.push({weapon:i,defense:j,ring1:k,ring2:l,cost:weapons[i][0] + defenses[j][0] + rings[k][0] + rings[l][0],damage:weapons[i][1] + defenses[j][1] + rings[k][1] + rings[l][1],armour:weapons[i][2] + defenses[j][2] + rings[k][2] + rings[l][2]})
+					}
+				}
+			}
+			for(let k=0;k<rings.length;k++) {
+				baskets.push({weapon:i,defense:-1,ring1:k,ring2:-1,cost:weapons[i][0] + rings[k][0],damage:weapons[i][1] + rings[k][1],armour:weapons[i][2] + rings[k][2]})
+				for(let l=k+1;l<rings.length;l++) {
+					baskets.push({weapon:i,defense:-1,ring1:k,ring2:l,cost:weapons[i][0] + rings[k][0] + rings[l][0],damage:weapons[i][1] + rings[k][1] + rings[l][1],armour:weapons[i][2] + rings[k][2] + rings[l][2]})
+				}
+			}
+		}
+		const winRPG = (players) => {
+			let i = 0
+
+			while(players[i].hitpoints > 0) {
+				
+				players[1-i].hitpoints -= (players[i].damage - players[1-i].armour > 0) ? players[i].damage - players[1-i].armour : 1
+				if(players[1-i].hitpoints <= 0) {
+					break
+				}
+				i = 1 - i
+			}		
+
+			return i
+		}
+		for(let x=0;x<baskets.length;x++) {
+			
+			const players = []
+
+			const you = {}
+			you.hitpoints = 100
+			you.damage = baskets[x].damage	
+			you.armour = baskets[x].armour	
+			
+			const boss = {}
+			boss.hitpoints = bossHitpoints
+			boss.damage = bossDamage	
+			boss.armour = bossArmour	
+			
+			players.push(you)
+			players.push(boss)
+			
+			if(winRPG(players) == 0 && baskets[x].cost < result) {
+				result = baskets[x].cost
+			}
+		}
+		document.getElementById('result').value = result;
+	};
+
+	reader.onerror = (event) => {
+		alert(event.target.error.name);
+	};
+
+	reader.readAsText(inputFile);
+}
+
+window.onload = function() {
+	document.getElementById('file').addEventListener('change',function() {
+		aocFunction(this)
+	})
+}
+
+</script>
+</head>
+<body>
+	<input type="file" name="file" id="file" accept=".txt">
+	<hr />
+	<label for="result">Result</label>
+	<textarea id="result"></textarea>
+</body>
+</html>
