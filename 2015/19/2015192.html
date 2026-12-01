@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advent of Code</title>
+<script>
+function aocFunction(input) {
+
+	const inputFile = input.files[0];
+	const reader = new FileReader();
+
+	reader.onload = (event) => {
+		const file = event.target.result;
+
+		const allLines = file.split(/\r\n|\n/);
+		
+		let result = 0
+		let steps = 0
+		
+		let medicine = allLines.pop()
+		allLines.pop() // blank line
+
+		const replacements = []
+		
+		allLines.forEach((line) => {
+			let replacement = line.split(' => ')
+			replacements.push({from:replacement[0],to:replacement[1]})
+ 		});
+		
+		let newMolecule = medicine
+		
+		const reverseReplacement = (replacement) => {
+		    const startPosition = newMolecule.indexOf(replacement.to)		        
+		    if (startPosition == -1) { 
+		    	return false 
+		    }
+	        
+		    newMolecule = newMolecule.substring(0,startPosition) + replacement.from + newMolecule.substring(startPosition + replacement.to.length)
+//			console.log(newMolecule,replacement.to,replacement.from)
+		    return true
+		}
+		const reverseReplacements = () => { 
+		    for (const replacement of replacements) { 		        
+		        if (reverseReplacement(replacement) ) { 
+		        	return 
+		        }   
+		    }
+		}
+		while (newMolecule != 'e') { 
+			reverseReplacements() 
+			steps+=1 
+		}
+		result = steps
+		
+		document.getElementById('result').value = result;
+	};
+
+	reader.onerror = (event) => {
+		alert(event.target.error.name);
+	};
+
+	reader.readAsText(inputFile);
+}
+
+window.onload = function() {
+	document.getElementById('file').addEventListener('change',function() {
+		aocFunction(this)
+	})
+}
+
+</script>
+</head>
+<body>
+	<input type="file" name="file" id="file" accept=".txt">
+	<hr />
+	<label for="result">Result</label>
+	<textarea id="result"></textarea>
+</body>
+</html>
