@@ -12,32 +12,28 @@ function aocFunction(input) {
 	reader.onload = (event) => {
 		const file = event.target.result;
 		
-		let result = 0;
 		let colours = 'roygbv'
 		
-		let path = file.split('')
 		let previousPosition = 0
 		
-		path.sort((a,b) => {
-			let indexA = colours.indexOf(a)
-			let indexB = colours.indexOf(b)
-			if(indexA == 0) {
-				indexA += colours.length
-			}
-			if(indexB == 0) {
-				indexB += colours.length
-			}
+		let result = file.split('').sort((a,b) => {
+			
+			let indexA = colours.indexOf(a) || colours.length
+			let indexB = colours.indexOf(b) || colours.length
+
 			return indexB - indexA
-		})
-		
-		for(let i=0;i<path.length;i++) {
-			let nextPosition = colours.indexOf(path[i])
+			
+		}).reduce((total,current) => {
+			
+			let nextPosition = colours.indexOf(current)
 			if(nextPosition <= previousPosition) {
-				result += colours.length
+				total += colours.length
 			}
-			result += nextPosition - previousPosition
+			total += nextPosition - previousPosition
 			previousPosition = nextPosition
-		}		
+			
+			return total
+		},0)
 		document.getElementById('result').value = result;
 	};
 
