@@ -19,7 +19,7 @@ function aocFunction(input) {
 		
 		for (let i=1;i<=line.length;i++) {
 			
-			let pattern = line.slice(0, i).split('');
+			let pattern = line.substring(0,i).split('');
 			let found = true;
 			
 			for (let j=0;j<line.length;j++) {

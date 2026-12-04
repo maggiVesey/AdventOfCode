@@ -18,13 +18,12 @@ function aocFunction(input) {
 		allLines.forEach((line) => {
 			for (let i=1;i<=line.length;i++) {
 				
-				let pattern = line.slice(0, i).split('');
+				let pattern = line.substring(0,i).split('');
 				let found = true;
 				
 				for (let j=0;j<line.length;j++) {
 					
 					const patternIndex = j % pattern.length;
-					
 					if (pattern[patternIndex] == line.charAt(j) || line.charAt(j) == '?') {
 						continue;
 					}
@@ -32,12 +31,13 @@ function aocFunction(input) {
 						pattern[patternIndex] = line.charAt(j);
 						continue;
 					}
+//					console.log('failed',pattern.join(''),line,patternIndex,j,pattern.length)					
 					found = false;
 					break;
 				}
 				
 				if (found) {
-//					console.log(pattern.length,pattern.join(''),line)
+//					console.log('passed',pattern.join(''),line,pattern.length)					
 					result += pattern.length;
 					break;
 				}
