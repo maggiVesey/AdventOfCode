@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advent of Code</title>
+<script>
+	
+function aocFunction(input) {
+
+	const inputFile = input.files[0];
+	const reader = new FileReader();
+
+	reader.onload = (event) => {
+		const file = event.target.result;
+		
+		const allLines = file.split(/\r\n|\n/);
+		let result = 0;
+		const grid = [];
+
+		allLines.forEach((line) => {
+			grid.push(line.split(''))
+		})
+
+		const countSquares = (row,column) => {
+			let squares = 0
+			if(grid[row][column] != '#') {
+				return squares
+			}
+			if(grid[row].length-column-1 == 0) {
+				return squares
+			}
+			let maxSize = Math.max(grid[row].length-column-1,grid.length-row-1)
+			for(let size=maxSize;size>0;size--) {
+				for(let offset=0;offset<size;offset++) {
+					
+					if(row + offset >= grid.length || row + size >= grid.length) {
+						continue
+					}
+					if(column+size-offset >= grid[row].length) {
+						continue
+					}
+					if(column-offset < 0 || column+size-offset < 0) {
+						continue
+					}
+					let topRight = grid[row+offset][column+size-offset]
+					let bottomRight = grid[row+size][column+size-offset-offset]
+					let bottomLeft = grid[row+size-offset][column-offset]
+
+					if (topRight == '#' && bottomLeft == '#' &&	bottomRight == '#') {
+						squares++
+					}
+				}
+			}
+			return squares
+		}
+
+		for(let j=0;j<grid.length;j++) {
+			for(let k=0;k<grid[j].length;k++) {
+				result += countSquares(j,k)
+			}
+		}
+
+		document.getElementById('result').value = result;
+	};
+
+	reader.onerror = (event) => {
+		alert(event.target.error.name);
+	};
+
+	reader.readAsText(inputFile);
+}
+
+window.onload = function() {
+	document.getElementById('file').addEventListener('change',function() {
+		document.getElementById('result').value = 0;
+		aocFunction(this)
+	})
+}
+
+</script>
+</head>
+<body>
+	<input type="file" name="file" id="file" accept=".txt">
+	<hr />
+	<label for="result">Result</label>
+	<textarea id="result"></textarea>
+</body>
+</html>
