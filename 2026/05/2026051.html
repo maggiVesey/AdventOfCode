@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advent of Code</title>
+<script>
+function aocFunction(input) {
+
+	const inputFile = input.files[0];
+	const reader = new FileReader();
+
+	reader.onload = (event) => {
+		const file = event.target.result;
+		
+		let result = 0;
+		const buttons = file.match(/(?<=\[)[^\][]*(?=])/g) // https://stackoverflow.com/a/66285090
+		
+		const buttonPressed = (display,button) => {
+			
+			if(button.charAt(0) == '*') {
+				return display * parseInt(button.substring(1))
+			}
+			if(button.charAt(0) == '/') {
+				return Math.floor(display / parseInt(button.substring(1)))
+			}
+			if(button.indexOf('->') > 0) {
+				let digits = button.split('->').map(Number)
+				return parseInt(display.toString().replaceAll(digits[0],digits[1]))
+			}
+			if(button == 'oct') {
+				return parseInt(display.toString(8))
+			}
+			if(button == 'bksp') {
+				let displayString = display.toString()
+				if(displayString.length == 1) {
+					return 0
+				}
+				else {
+					return parseInt(displayString.substring(0,displayString.length-1))
+				}
+			}
+			let displayString = display.toString()
+			if(displayString == '0') {
+				displayString = ''
+			}
+			return parseInt(displayString += button)
+		}
+		
+		const getButtonCombos = (items) => {
+			const combos = []
+			for(let i=0;i<items.length;i++) {
+				combos.push([items[i]])
+				for(let j=0;j<items.length;j++) {
+					combos.push([items[i],items[j]])
+					for(let k=0;k<items.length;k++) {
+						combos.push([items[i],items[j],items[k]])
+					}
+				}
+			}
+//			console.log(combos)
+			return combos
+		}
+		
+	
+		const buttonCombos =  getButtonCombos(buttons)
+
+		const displayableNumbers = new Set()
+		
+		buttonCombos.forEach((combo) => {
+			let display = 0
+			
+			combo.forEach((button) => {
+				display = buttonPressed(display,button)
+				displayableNumbers.add(display)
+			})
+		})
+		
+		result = [...displayableNumbers].reduce((a,b) => a + b,0)
+		document.getElementById('result').value = result;
+	};
+
+	reader.onerror = (event) => {
+		alert(event.target.error.name);
+	};
+
+	reader.readAsText(inputFile);
+}
+
+window.onload = function() {
+	document.getElementById('file').addEventListener('change',function() {
+		document.getElementById('result').value = 0;
+		aocFunction(this)
+	})
+}
+
+</script>
+</head>
+<body>
+	<input type="file" name="file" id="file" accept=".txt">
+	<hr />
+	<label for="result">Result</label>
+	<textarea id="result"></textarea>
+</body>
+</html>
